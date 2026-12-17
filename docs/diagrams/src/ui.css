@@ -1,0 +1,23 @@
+body{margin:0;background:#fff;font-family:'Liberation Sans',Arial;color:#222}
+#root{display:inline-block;padding:10px}
+.frame{border:2px solid #333;border-radius:8px;overflow:hidden;background:#fafafa}
+.top{background:#2f3a4a;color:#fff;padding:10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:14px}
+.top b{font-size:16px}
+.side{width:190px;background:#eceef1;padding:12px;font-size:13px;border-right:1px solid #ccc}
+.side div{padding:7px 8px;margin-bottom:4px;border-radius:4px}
+.side .on{background:#2f3a4a;color:#fff}
+.main{padding:16px;flex:1;font-size:13px}
+h3{margin:0 0 12px;font-size:17px}
+.lbl{font-size:12px;color:#555;margin:8px 0 3px}
+.inp{border:1px solid #999;background:#fff;border-radius:4px;padding:7px;font-size:13px;color:#333}
+.btn{display:inline-block;background:#2f3a4a;color:#fff;padding:8px 16px;border-radius:4px;font-size:13px;margin-right:8px}
+.btn2{display:inline-block;border:1px solid #2f3a4a;color:#2f3a4a;padding:7px 16px;border-radius:4px;font-size:13px;margin-right:8px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.drop{border:2px dashed #999;border-radius:6px;padding:18px;text-align:center;color:#666;background:#fff}
+table{border-collapse:collapse;width:100%;font-size:12.5px;background:#fff}
+td,th{border:1px solid #bbb;padding:6px;text-align:left}
+th{background:#e4e6ea}
+.tag{display:inline-block;padding:2px 7px;border-radius:10px;font-size:11.5px;border:1px solid #777}
+.note{font-size:11.5px;color:#a33}
+.kpi{background:#fff;border:1px solid #bbb;border-radius:6px;padding:10px;text-align:center}
+.kpi b{font-size:22px;display:block}

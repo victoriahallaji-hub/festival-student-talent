@@ -1,0 +1,73 @@
+classDiagram
+    direction TB
+    class Festival {
+        -name: str
+        -year: int
+        -status: FestivalStatus
+        +open() void
+        +close() void
+        +getRating(n: Nomination) list
+    }
+    class Nomination {
+        -name: str
+        -genre: str
+        +validate(a: Application) bool
+    }
+    class Criteria {
+        -name: str
+        -weight: float
+        -maxScore: int
+    }
+    class Stage {
+        -stageType: StageType
+        -startsAt: datetime
+        +addPerformance(a: Application) Performance
+    }
+    class Venue {
+        -name: str
+        -capacity: int
+    }
+    class Performance {
+        -orderNo: int
+        -plannedTime: datetime
+        +averageScore() float
+    }
+    class Application {
+        -status: ApplicationStatus
+    }
+    class Jury {
+        -isChair: bool
+        +rate(p, c, value) Score
+    }
+    class Score {
+        -value: float
+        -comment: str
+    }
+    class ResultCalculator {
+        <<service>>
+        +calculate(stage: Stage) list~Result~
+        -weightedAverage(scores) float
+    }
+    class Result {
+        -totalScore: float
+        -place: int
+        -award: str
+    }
+    class Ticket {
+        -qrToken: str
+        -status: TicketStatus
+        +checkIn() bool
+    }
+    Festival "1" *-- "1..*" Nomination
+    Festival "1" *-- "1..*" Stage
+    Nomination "1" *-- "1..*" Criteria
+    Stage "0..*" --> "1" Venue : проводится на
+    Stage "1" o-- "0..*" Performance
+    Application "1" --> "0..*" Performance : выступление
+    Performance "1" *-- "0..*" Score
+    Jury "1" --> "0..*" Score : выставляет
+    Score "0..*" --> "1" Criteria : по критерию
+    ResultCalculator ..> Score : использует
+    ResultCalculator ..> Result : создаёт
+    Application "1" --> "0..1" Result
+    Stage "1" *-- "0..*" Ticket
