@@ -1,0 +1,89 @@
+classDiagram
+    direction TB
+    class User {
+        <<abstract>>
+        -id: int
+        -fullName: str
+        -email: str
+        -passwordHash: str
+        +login(email, password) bool
+        +updateProfile(data) void
+    }
+    class Participant {
+        -institution: str
+        -studyGroup: str
+        -faculty: str
+        +createApplication(n: Nomination) Application
+        +joinTeam(t: Team) void
+    }
+    class Organizer {
+        +moderate(a: Application, decision) void
+        +buildSchedule(s: Stage) void
+        +publishResults(f: Festival) void
+    }
+    class Jury {
+        -isChair: bool
+        +rate(p, c, value) Score
+        +confirmProtocol(s: Stage) void
+    }
+    class Admin {
+        +manageUsers() void
+        +configureFestival(f) void
+    }
+    class Team {
+        -name: str
+        -faculty: str
+        +addMember(u: Participant) void
+        +size() int
+    }
+    class Application {
+        -title: str
+        -durationSec: int
+        -status: ApplicationStatus
+        +submit() void
+        +approve() void
+        +returnForRevision(note) void
+        +reject(reason) void
+        +withdraw() void
+    }
+    class MediaFile {
+        -fileType: str
+        -url: str
+        -sizeKb: int
+    }
+    class Nomination {
+        -name: str
+        -genre: str
+        -maxDurationSec: int
+        +validate(a: Application) bool
+    }
+    class NotificationService {
+        <<service>>
+        +notify(u: User, text, channel) void
+    }
+    class ApplicationStatus {
+        <<enumeration>>
+        DRAFT
+        SUBMITTED
+        ON_MODERATION
+        REVISION
+        APPROVED
+        SCHEDULED
+        PERFORMED
+        RATED
+        FINALIST
+        AWARDED
+        REJECTED
+        WITHDRAWN
+    }
+    User <|-- Participant
+    User <|-- Organizer
+    User <|-- Jury
+    User <|-- Admin
+    Team "1" o-- "1..*" Participant : участники
+    Team "1" --> "0..*" Application : подаёт
+    Nomination "1" --> "0..*" Application : содержит
+    Application "1" *-- "0..*" MediaFile
+    Application ..> ApplicationStatus
+    Organizer ..> Application : модерирует
+    NotificationService ..> User : уведомляет

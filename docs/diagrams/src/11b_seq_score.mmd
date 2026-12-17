@@ -1,0 +1,29 @@
+sequenceDiagram
+    autonumber
+    actor J as Член жюри
+    participant T as Планшет жюри (PWA)
+    participant API as API-шлюз
+    participant SC as Сервис оценивания
+    participant DB as БД PostgreSQL
+    participant RC as Калькулятор результатов
+    participant WS as WebSocket-канал
+    actor O as Организатор (табло)
+    J->>T: Выбирает текущее выступление
+    T->>API: GET /stages/{id}/performances/current
+    API-->>T: номер, критерии и шкалы
+    loop по каждому критерию
+        J->>T: Ставит балл и комментарий
+    end
+    T->>API: POST /scores (пакет оценок)
+    API->>SC: saveScores(juryId, performanceId, scores)
+    SC->>DB: проверка: член жюри назначен на этап
+    SC->>DB: INSERT score (транзакция)
+    SC->>RC: recalc(performanceId)
+    RC->>DB: SELECT оценки всех членов жюри
+    RC-->>SC: средневзвешенный балл
+    SC->>WS: publish(progress, score)
+    WS-->>O: обновление табло в реальном времени
+    API-->>T: 200 OK «Оценки сохранены»
+    opt оценки выставлены всеми членами жюри
+        SC->>DB: UPDATE application SET status = «Оценена»
+    end

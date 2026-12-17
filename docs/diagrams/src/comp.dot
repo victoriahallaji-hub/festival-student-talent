@@ -1,0 +1,40 @@
+digraph G {
+ rankdir=TB; newrank=true; splines=spline; nodesep=0.35; ranksep=0.55; fontname="Liberation Sans"; 
+ node [shape=box, fontname="Liberation Sans", fontsize=11, style="filled", fillcolor="#ffffff", margin="0.12,0.06"];
+ edge [fontname="Liberation Sans", fontsize=9.5, arrowsize=0.7];
+ subgraph cluster_c { label="Уровень представления"; style="dashed"; fontsize=12;
+   web [label=<«component» ⧉<br/><b>Веб-клиент SPA</b><br/>(Vue.js 3)>];
+   pwa [label=<«component» ⧉<br/><b>PWA жюри</b><br/>(офлайн-кэш оценок)>];
+   bot [label=<«component» ⧉<br/><b>Telegram-бот</b><br/>(aiogram)>];
+   adm [label=<«component» ⧉<br/><b>Панель администратора</b><br/>(Django Admin)>];
+ }
+ subgraph cluster_s { label="Уровень бизнес-логики (сервер приложений, Django + DRF)"; style="dashed"; fontsize=12;
+   gw [label=<«component» ⧉<br/><b>API-шлюз REST/JSON</b><br/>+ WebSocket (Channels)>, fillcolor="#eeeeee"];
+   auth [label=<«component» ⧉<br/><b>Аутентификация и роли</b><br/>JWT, OIDC/SSO>];
+   appsvc [label=<«component» ⧉<br/><b>Сервис заявок</b>>];
+   sched [label=<«component» ⧉<br/><b>Сервис расписания</b>>];
+   score [label=<«component» ⧉<br/><b>Сервис оценивания</b><br/>+ калькулятор результатов>];
+   tick [label=<«component» ⧉<br/><b>Сервис билетов</b><br/>(QR-коды)>];
+   docs [label=<«component» ⧉<br/><b>Генератор документов</b><br/>(дипломы PDF, отчёты XLSX)>];
+   notif [label=<«component» ⧉<br/><b>Сервис уведомлений</b><br/>(Celery-задачи)>];
+ }
+ subgraph cluster_d { label="Уровень данных"; style="dashed"; fontsize=12;
+   db [label=<«database»<br/><b>PostgreSQL 16</b>>, shape=cylinder];
+   rd [label=<«cache / broker»<br/><b>Redis</b>>, shape=cylinder];
+   s3 [label=<«storage»<br/><b>Объектное хранилище S3</b><br/>(MinIO)>, shape=folder];
+ }
+ subgraph cluster_e { label="Внешние системы"; style="dotted"; fontsize=12;
+   sso [label="ЭИОС / SSO вуза", shape=box3d];
+   smtp [label="Почтовый сервер SMTP", shape=box3d];
+   tg [label="Telegram Bot API", shape=box3d];
+   site [label="Сайт университета", shape=box3d];
+ }
+{rank=same; db; rd; s3; sso; smtp; tg; site}
+{rank=same; appsvc; sched; score; tick; docs; auth}
+ web -> gw [label="HTTPS"]; pwa -> gw [label="HTTPS / WSS"]; bot -> gw [label="REST"]; adm -> gw;
+ gw -> auth; gw -> appsvc; gw -> sched; gw -> score; gw -> tick; gw -> docs;
+ appsvc -> notif [style=dashed, label="события"]; score -> notif [style=dashed]; sched -> notif [style=dashed];
+ appsvc -> db; sched -> db; score -> db; tick -> db; docs -> db; auth -> db;
+ appsvc -> s3; docs -> s3; notif -> rd [label="очередь"]; score -> rd [label="pub/sub"];
+ auth -> sso [label="OIDC"]; notif -> smtp [label="SMTP/TLS"]; notif -> tg [label="HTTPS"]; sched -> site [label="iCal / JSON"];
+}

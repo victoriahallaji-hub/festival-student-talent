@@ -1,0 +1,35 @@
+sequenceDiagram
+    autonumber
+    actor P as Участник
+    participant UI as Веб-интерфейс (SPA)
+    participant API as API-шлюз (REST)
+    participant AUTH as Сервис аутентификации
+    participant APP as Сервис заявок
+    participant FS as Файловое хранилище (S3)
+    participant DB as БД PostgreSQL
+    participant NS as Сервис уведомлений
+    actor O as Организатор
+    P->>UI: Открывает форму «Новая заявка»
+    UI->>API: GET /nominations?festival=2027
+    API->>AUTH: Проверка JWT-токена
+    AUTH-->>API: токен действителен, роль = participant
+    API-->>UI: список номинаций и требований
+    P->>UI: Заполняет форму, прикрепляет видео
+    UI->>API: POST /media (файл)
+    API->>FS: Сохранить файл
+    FS-->>API: URL файла
+    UI->>API: POST /applications (данные заявки, URL)
+    API->>APP: createApplication(dto)
+    APP->>APP: validate(): хронометраж, состав, формат
+    alt данные корректны
+        APP->>DB: INSERT application (status = «Подана»)
+        DB-->>APP: id заявки
+        APP->>NS: событие ApplicationSubmitted
+        NS-->>P: Telegram/e-mail: «Заявка №id принята»
+        NS-->>O: «Новая заявка на модерацию»
+        APP-->>API: 201 Created
+        API-->>UI: карточка заявки
+    else ошибка проверки
+        APP-->>API: 422 + список ошибок
+        API-->>UI: подсветка некорректных полей
+    end
